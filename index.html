@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio AI | 3D Coding Workbench</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#17191e;--panel2:#1d2027;--line:#2a2e37;--muted:#9299a6;--text:#edf0f5;--red:#e34b55;--red2:#a92e3a;--green:#69c795;--blue:#77a9f7;--yellow:#e6bd68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif;height:100vh;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#252932;border-radius:6px;padding:7px 10px}button:hover{background:#303642;border-color:#4b5361}button.primary{background:var(--red2);border-color:#d44b55}button.primary:hover{background:#c43d49}
+.top{height:52px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#15171b}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.logo{width:27px;height:27px;border-radius:8px;background:linear-gradient(145deg,#ff6b72,#9e2531);display:grid;place-items:center;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:1.4px}.topright{display:flex;align-items:center;gap:8px}.status{color:var(--yellow);font-size:11px;border:1px solid #594b2d;border-radius:20px;padding:4px 9px}
+.layout{height:calc(100vh - 52px);display:grid;grid-template-columns:225px minmax(300px,1fr) 360px;min-height:0}.sidebar,.right{background:var(--panel);min-height:0;overflow:auto}.sidebar{border-right:1px solid var(--line);padding:13px}.right{border-left:1px solid var(--line);display:flex;flex-direction:column}.center{min-width:0;display:flex;flex-direction:column;min-height:0}
+.section-title{font-size:10px;color:var(--muted);letter-spacing:1.2px;font-weight:750;margin:14px 0 8px}.section-title:first-child{margin-top:2px}.project-card{background:var(--panel2);border:1px solid var(--line);padding:10px;border-radius:8px}.project-card b{display:block;font-size:12px}.project-card span{color:var(--muted);font-size:11px}.file-list{display:grid;gap:4px}.file{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;color:#cbd0d9;cursor:pointer;overflow:hidden}.file:hover,.file.active{background:#292e38}.file.active{outline:1px solid #594047}.file .fname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{width:7px;height:7px;border-radius:50%;background:#e6bd68;flex:none}.side-actions{display:grid;gap:6px}.side-actions button{text-align:left;background:transparent}
+.tabs{height:41px;border-bottom:1px solid var(--line);display:flex;align-items:end;padding:0 12px;gap:4px;background:#15171b}.tab{padding:9px 12px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}.tab.active{color:white;border-color:var(--red)}.editor-toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);gap:8px}.editor-toolbar .left,.editor-toolbar .righttools{display:flex;gap:6px;align-items:center}.filename{font-weight:650}.editor-wrap{position:relative;flex:1;min-height:0;background:#111318}.editor{width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:#dce2ec;padding:17px 18px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}.editor::selection{background:#70404b}
+.bottom{height:31px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--muted);font-size:10px}
+.chat-head{padding:14px 15px;border-bottom:1px solid var(--line)}.chat-head h2{font-size:14px;margin:0 0 3px}.chat-head p{margin:0;color:var(--muted);font-size:11px}.brain-state{margin:12px;background:#27241d;border:1px solid #51442a;border-radius:8px;padding:10px;color:#e8d5a5;font-size:11px}.brain-state b{display:block;color:#f4d58a;margin-bottom:3px}.messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}.msg{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#1d2026;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{background:#282027;border-color:#58333b}.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}.msg p{margin:0}.composer{border-top:1px solid var(--line);padding:11px;display:grid;gap:7px}.composer textarea{width:100%;min-height:75px;max-height:180px;resize:vertical;background:#101217;border:1px solid var(--line);border-radius:7px;padding:9px;outline:none}.composer textarea:focus{border-color:#96515a}.compose-row{display:flex;justify-content:space-between;align-items:center;gap:6px}.hint{color:var(--muted);font-size:10px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tool-grid button{font-size:11px;text-align:left}.check-result{padding:9px;border:1px solid var(--line);border-radius:7px;margin-top:7px;font-size:11px}.good{color:var(--green)}.warn{color:var(--yellow)}.bad{color:#ff858b}
+.modal-back{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal{width:min(520px,100%);background:#1b1e25;border:1px solid #3b414d;border-radius:12px;padding:18px;box-shadow:0 20px 80px #0009}.modal h3{margin:0 0 8px}.modal p{color:#c0c6d1}.modal code{color:#ffd0d3}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:15px}
+@media(max-width:950px){.layout{grid-template-columns:180px minmax(250px,1fr)}.right{position:fixed;right:0;top:52px;bottom:0;width:min(360px,90vw);z-index:3;box-shadow:-12px 0 40px #0008;transform:translateX(100%);transition:transform .2s}.right.open{transform:translateX(0)}}
+@media(max-width:600px){.layout{grid-template-columns:125px minmax(0,1fr)}.sidebar{padding:8px}.top{padding:0 9px}.topright .hide-mobile{display:none}.editor{font-size:12px;padding:12px}.editor-toolbar{padding:7px}.editor-toolbar button{padding:6px}.brand small{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">S</div><div>STUDIO AI<small>3D CODING WORKBENCH</small></div></div>
+ <div class="topright"><span class="status" id="engineStatus">LOCAL TOOLS · AI ENGINE NOT CONNECTED</span><button onclick="toggleAssistant()">Assistant</button><button class="hide-mobile" onclick="showAbout()">About</button></div>
+</header>
+<div class="layout">
+ <aside class="sidebar">
+  <div class="section-title">PROJECT</div>
+  <div class="project-card"><b id="projectName">3D Studio Project</b><span id="projectMeta">No project loaded</span></div>
+  <div class="section-title">PROJECT FILES</div>
+  <div class="file-list" id="fileList"><div class="file"><span>◇</span><span class="fname">No files loaded</span></div></div>
+  <div class="section-title">LOAD / SAVE</div>
+  <div class="side-actions">
+   <button onclick="document.getElementById('fileInput').click()">＋ Open code files</button>
+   <button onclick="saveCurrent()">↓ Save current file</button>
+   <button onclick="saveAll()">↓ Export project files</button>
+   <button onclick="clearProject()">Clear project</button>
+  </div>
+  <input id="fileInput" type="file" multiple accept=".html,.htm,.js,.mjs,.css,.json,.txt" hidden>
+  <div class="section-title">3D STUDIO CONTEXT</div>
+  <div style="font-size:11px;color:#aeb5c1;line-height:1.6">This workspace is tuned for browser 3D editors, especially HTML, CSS, JavaScript, Three.js, geometry, materials, viewport controls, sculpting, topology, brushes and performance.</div>
+  <div class="section-title">QUICK TOOLS</div>
+  <div class="tool-grid">
+   <button onclick="runCheck('html')">HTML check</button><button onclick="runCheck('js')">JS check</button>
+   <button onclick="runCheck('three')">3D checks</button><button onclick="formatCode()">Format code</button>
+   <button onclick="findTODO()">Find TODOs</button><button onclick="makeBackup()">Backup text</button>
+  </div>
+  <div id="checkOutput"></div>
+ </aside>
+ <main class="center">
+  <div class="tabs"><div class="tab active">Code Editor</div><div class="tab" onclick="showPreviewInfo()">Preview notes</div></div>
+  <div class="editor-toolbar"><div class="left"><span class="filename" id="activeName">No file open</span><span class="hint" id="dirtyMark"></span></div><div class="righttools"><button onclick="undoEdit()">Undo</button><button onclick="redoEdit()">Redo</button><button class="primary" onclick="saveCurrent()">Save</button></div></div>
+  <div class="editor-wrap"><textarea class="editor" id="codeEditor" spellcheck="false" placeholder="Open your 3D studio HTML, JavaScript or CSS files to begin..."></textarea></div>
+  <div class="bottom"><span id="lineInfo">Ln 1, Col 1</span><span id="codeInfo">Ready</span><span>Local workspace</span></div>
+ </main>
+ <aside class="right" id="assistantPanel">
+  <div class="chat-head"><h2>Studio coding assistant</h2><p>Focused on building and debugging your 3D editor</p></div>
+  <div class="brain-state"><b>Engine status: local tools only</b>This file runs without an API or account. It does not contain a trained language model, so it will not pretend to understand prompts like a full AI coder.</div>
+  <div class="messages" id="messages">
+   <div class="msg"><div class="who">Studio AI · Welcome</div><p>Load your 3D studio files. I can run local checks, find common problems, format code and prepare project context. A real coding model can be added later without changing your project files.</p></div>
+  </div>
+  <div class="composer"><textarea id="prompt" placeholder="Ask about your loaded code, e.g. Find where sculpt brush radius is handled..."></textarea><div class="compose-row"><span class="hint">Enter to send · Shift+Enter for newline</span><button class="primary" onclick="sendPrompt()">Send</button></div></div>
+ </aside>
+</div>
+<div class="modal-back" id="modal"><div class="modal"><h3 id="modalTitle">About Studio AI</h3><div id="modalBody"></div><div class="modal-actions"><button onclick="closeModal()">Close</button></div></div></div>
+<script>
+const files=[];let active=-1,undoStack=[],redoStack=[],lastSaved='',dirty=false;
+const $=id=>document.getElementById(id);
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setDirty(){if(active<0)return;dirty=$('codeEditor').value!==lastSaved;$('dirtyMark').textContent=dirty?'● unsaved':'';$('codeInfo').textContent=dirty?'Modified':'Saved';}
+function updateLine(){let v=$('codeEditor').value,pos=$('codeEditor').selectionStart,pre=v.slice(0,pos).split('\n');$('lineInfo').textContent=`Ln ${pre.length}, Col ${pre[pre.length-1].length+1}`;}
+function renderFiles(){ $('fileList').innerHTML=files.length?files.map((f,i)=>`<div class="file ${i===active?'active':''}" onclick="openFile(${i})"><span>${f.name.endsWith('.html')||f.name.endsWith('.htm')?'◇':f.name.endsWith('.css')?'▧':'▣'}</span><span class="fname">${escapeHTML(f.name)}</span></div>`).join(''):'<div class="file"><span>◇</span><span class="fname">No files loaded</span></div>'; $('projectMeta').textContent=files.length?`${files.length} file(s) loaded`:'No project loaded';}
+function addFile(name,text){let idx=files.findIndex(f=>f.name===name);if(idx>=0)files[idx].text=text;else{files.push({name,text});idx=files.length-1;}return idx;}
+function openFile(i){if(active>=0&&dirty&&!confirm('Discard unsaved changes in the current editor?'))return;active=i;$('codeEditor').value=files[i].text;lastSaved=files[i].text;dirty=false;undoStack=[];redoStack=[];$('activeName').textContent=files[i].name;$('dirtyMark').textContent='';$('codeInfo').textContent=`${files[i].text.length.toLocaleString()} characters`;$('projectName').textContent=projectRoot||'3D Studio Project';renderFiles();updateLine();}
+let projectRoot='';
+$('fileInput').addEventListener('change',async e=>{const list=[...e.target.files];if(!list.length)return;projectRoot=list.length===1?list[0].name.replace(/\.[^.]+$/,''):'3D Studio Project';for(const f of list){try{addFile(f.name,await f.text())}catch(err){addFile(f.name,'/* Could not read this file */')}}renderFiles();openFile(files.length-list.length);addMessage('Studio AI',`Loaded ${list.length} file(s). Select a file in the left panel to inspect it.`);e.target.value='';});
+$('codeEditor').addEventListener('input',()=>{if(active>=0){undoStack.push(files[active].text);if(undoStack.length>80)undoStack.shift();redoStack=[];files[active].text=$('codeEditor').value;setDirty();}updateLine();});
+$('codeEditor').addEventListener('click',updateLine);$('codeEditor').addEventListener('keyup',updateLine);
+function saveCurrent(){if(active<0)return alert('Open a file first');files[active].text=$('codeEditor').value;lastSaved=files[active].text;dirty=false;setDirty();download(files[active].name,files[active].text);$('codeInfo').textContent='Saved file';}
+function saveAll(){if(!files.length)return alert('Load project files first');if(files.length===1)return saveCurrent();let content=files.map(f=>`/* ===== ${f.name} ===== */\n${f.text}`).join('\n\n');download('studio-ai-project-export.txt',content);addMessage('Studio AI','Exported all loaded files into one text bundle. This is a source bundle, not a ZIP archive.');}
+function download(name,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function clearProject(){if(!confirm('Clear all loaded files?'))return;files.length=0;active=-1;dirty=false;$('codeEditor').value='';$('activeName').textContent='No file open';$('projectName').textContent='3D Studio Project';$('dirtyMark').textContent='';renderFiles();}
+function undoEdit(){if(active<0||!undoStack.length)return;redoStack.push($('codeEditor').value);let v=undoStack.pop();$('codeEditor').value=v;files[active].text=v;setDirty();updateLine();}
+function redoEdit(){if(active<0||!redoStack.length)return;undoStack.push($('codeEditor').value);let v=redoStack.pop();$('codeEditor').value=v;files[active].text=v;setDirty();updateLine();}
+function addMessage(who,text){let d=document.createElement('div');d.className='msg'+(who==='You'?' user':'');d.innerHTML=`<div class="who">${escapeHTML(who)}</div><p>${escapeHTML(text)}</p>`;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;}
+function current(){return $('codeEditor').value;}
+function runCheck(kind){if(active<0)return alert('Open a code file first');let s=current(),out=[];if(kind==='html'||kind==='three'){let ids=[...s.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]),dups=ids.filter((x,i)=>ids.indexOf(x)!==i);if(!/<html[\s>]/i.test(s))out.push('No <html> root tag detected in this file.');if(!/<script[\s>]/i.test(s)&&!s.includes('.js'))out.push('No script tag found. This may be a markup-only file.');if(dups.length)out.push('Duplicate HTML ids: '+[...new Set(dups)].join(', '));let opens=(s.match(/</g)||[]).length,closes=(s.match(/>/g)||[]).length;if(opens!==closes)out.push('Possible unmatched angle brackets.');}
+if(kind==='js'||kind==='three'){let braces=[['{','}'],['(',')'],['[',']']];for(const [a,b] of braces){let ca=(s.match(new RegExp('\\'+a,'g'))||[]).length,cb=(s.match(new RegExp('\\'+b,'g'))||[]).length;if(ca!==cb)out.push(`Possible unbalanced ${a} ${b}: ${ca} opening, ${cb} closing.`);}if(/eval\s*\(/.test(s))out.push('Uses eval(). Review carefully before running untrusted code.');if(/console\.log/.test(s))out.push('Contains console.log statements.');}
+if(kind==='three'){for(const [re,msg] of [[/new\s+THREE\.WebGLRenderer/,'Three.js WebGL renderer detected.'],[/computeVertexNormals\s*\(/,'Vertex-normal recomputation found.'],[/dispose\s*\(/,'Resource disposal calls found.'],[/requestAnimationFrame/,'Animation loop detected.'],[/Raycaster/,'Raycasting detected.'],[/BufferGeometry/,'BufferGeometry detected.'],[/OrbitControls/,'Orbit controls detected.'],[/Dynamic.?Topology|dyntopo/i,'Dynamic-topology text or identifiers found.']])if(re.test(s))out.push(msg);}
+if(!out.length)out.push('No obvious issues found by these basic text checks. This is not a full JavaScript parser or runtime test.');$('checkOutput').innerHTML=`<div class="check-result">${out.map(x=>`<div>• ${escapeHTML(x)}</div>`).join('')}</div>`;addMessage('Studio AI',out.join('\n')+'\n\nThese are basic static checks only. They do not prove the project works at runtime.');}
+function formatCode(){if(active<0)return alert('Open a file first');let s=current();if(/\.json$/i.test(files[active].name)){try{$('codeEditor').value=JSON.stringify(JSON.parse(s),null,2);files[active].text=$('codeEditor').value;setDirty();addMessage('Studio AI','Formatted JSON.');}catch(e){addMessage('Studio AI','Could not format JSON: '+e.message);}return;}addMessage('Studio AI','I did not auto-format this file because safe formatting requires a real language parser. I left your code unchanged.');}
+function findTODO(){if(active<0)return alert('Open a file first');let matches=current().split('\n').map((l,i)=>({l,i})).filter(x=>/TODO|FIXME|XXX|HACK/i.test(x.l));addMessage('Studio AI',matches.length?matches.map(x=>`Line ${x.i+1}: ${x.l.trim()}`).join('\n'):'No TODO, FIXME, XXX or HACK comments found.');}
+function makeBackup(){if(active<0)return alert('Open a file first');download(files[active].name+'.backup.txt',current());}
+function sendPrompt(){let p=$('prompt').value.trim();if(!p)return;addMessage('You',p);$('prompt').value='';let lower=p.toLowerCase();if(active<0){addMessage('Studio AI','Load the relevant HTML, JS or CSS file first. Then I can run local checks and search its contents.');return;}let s=current();let terms=[...new Set((p.match(/[A-Za-z_$][\w$-]{2,}/g)||[]).filter(w=>!['where','this','that','with','from','find','show','make','please','code','file','into','have','does','your','about','could','would','should'].includes(w.toLowerCase())))];let lines=s.split('\n'),hits=[];for(let i=0;i<lines.length;i++){let score=terms.reduce((n,t)=>n+(lines[i].toLowerCase().includes(t.toLowerCase())?1:0),0);if(score)hits.push({i,score,line:lines[i]});}hits.sort((a,b)=>b.score-a.score);if(/find|search|where|locate|show me/.test(lower)){if(hits.length)addMessage('Studio AI','Possible matches in '+files[active].name+':\n'+hits.slice(0,12).map(h=>`Line ${h.i+1}: ${h.line.trim().slice(0,220)}`).join('\n')+'\n\nThese are text matches, not semantic understanding.');else addMessage('Studio AI','No matching lines found for those terms. Try a function name or exact UI label.');return;}if(/check|error|bug|broken|issue/.test(lower)){runCheck(/three|mesh|sculpt|geometry|brush|viewport/.test(lower)?'three':'js');return;}addMessage('Studio AI','I can search loaded source files and run deterministic checks, but I do not have a trained AI model connected yet, so I cannot safely invent a code patch from this request.\n\nTry a concrete action such as:\n• Find where sculpt brush radius is updated\n• Check this file for duplicate HTML ids\n• Find all uses of BufferGeometry\n• Search for the dynamic topology function\n\nFor genuine AI-level code generation, this workspace needs a local model runtime and model weights.');}
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrompt();}});
+function toggleAssistant(){$('assistantPanel').classList.toggle('open');}
+function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').style.display='flex';}
+function closeModal(){$('modal').style.display='none';}
+function showAbout(){showModal('About Studio AI',`<p><b>Studio AI</b> is a standalone, local-first coding workbench designed for browser-based 3D editors.</p><p>It currently includes file loading, editing, saving, backups, source search, and basic static checks. It does <b>not</b> contain a trained AI model yet. It does not send your code to a server.</p><p>A capable independent AI requires model weights, an inference runtime, and suitable hardware. A single HTML page cannot create that intelligence by itself.</p>`);}
+function showPreviewInfo(){showModal('Preview notes',`<p>This version edits source files but does not execute uploaded project code inside the workbench. Save your HTML and open it separately in a browser to test it.</p><p>Static checks are simple text-based hints, not a full compiler or security audit.</p>`);}
+$('codeEditor').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();let el=e.target,a=el.selectionStart,b=el.selectionEnd;el.setRangeText('  ',a,b,'end');el.dispatchEvent(new Event('input'));}});
+renderFiles();
+</script>
+</body>
+</html>
